@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rogue Dash Sync</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; text-align: center; padding: 20px; background: #000; color: #fff; }
+        .card { border-radius: 20px; padding: 25px; background: #1c1c1e; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        input[type="text"] { width: 90%; padding: 15px; border-radius: 12px; border: 1px solid #333; background: #2c2c2e; color: #fff; font-size: 18px; margin-bottom: 20px; }
+        #preview { width: 200px; height: 200px; object-fit: cover; border-radius: 15px; margin: 15px auto; display: none; border: 2px solid #007aff; }
+        button { background: #007aff; color: white; border: none; padding: 20px; border-radius: 15px; font-size: 18px; font-weight: bold; width: 90%; cursor: pointer; }
+        .hint { color: #8e8e93; font-size: 13px; margin-top: 15px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Rogue Controller</h2>
+        <input type="text" id="carMsg" placeholder="Message for Dash...">
+        
+        <input type="file" id="imageInput" accept="image/*" onchange="loadPreview(event)">
+        <img id="preview" src="">
+
+        <button onclick="sendToCar()">FLASH TO DASH</button>
+        
+        <div class="hint">
+            <strong>Note:</strong> After the 5s message ends, <br>
+            tap the <strong>PLAY</strong> button on your <br>
+            steering wheel to resume music.
+        </div>
+    </div>
+
+    <audio id="silence" src="https://raw.githubusercontent.com/anars/blank-audio/master/1-second-of-silence.mp3" loop></audio>
+
+    <script>
+        let imgUrl = "";
+
+        function loadPreview(e) {
+            const file = e.target.files[0];
+            imgUrl = URL.createObjectURL(file);
+            document.getElementById('preview').src = imgUrl;
+            document.getElementById('preview').style.display = 'block';
+        }
+
+        async function sendToCar() {
+            const msg = document.getElementById('carMsg').value;
+            const audio = document.getElementById('silence');
+
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: msg,
+                    artist: "Rogue Alert",
+                    album: "iPhone Broadcast",
+                    artwork: [{ src: imgUrl, sizes: '512x512', type: 'image/png' }]
+                });
+
+                await audio.play();
+
+                setTimeout(() => {
+                    audio.pause();
+                    audio.currentTime = 0;
+                    navigator.mediaSession.metadata = null;
+                    // We set state to 'none' to let the car know we are done
+                    navigator.mediaSession.playbackState = "none";
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
